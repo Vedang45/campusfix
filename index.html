@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusFix — Campus Issue &amp; Lost/Found Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F8F4;
+    --surface:#FFFFFF;
+    --ink:#1D2B27;
+    --ink-soft:#5C6D66;
+    --teal:#2F6E73;
+    --teal-dark:#204F53;
+    --sage:#6FA88A;
+    --sage-soft:#E3EFE7;
+    --sky-soft:#E4F0F3;
+    --amber:#C98A3B;
+    --amber-soft:#F7ECDA;
+    --coral:#C85C4B;
+    --coral-soft:#F6E2DE;
+    --line:#DCE6DF;
+    --shadow: 0 1px 2px rgba(29,43,39,0.04), 0 6px 20px rgba(29,43,39,0.06);
+    font-family:'Inter',sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;}
+  h1,h2,h3,.display{font-family:'Fraunces',serif;letter-spacing:-0.01em;}
+  .mono{font-family:'IBM Plex Mono',monospace;letter-spacing:0.02em;}
+  a{color:inherit;}
+  button{font-family:'Inter',sans-serif;cursor:pointer;}
+
+  /* ===== Top Nav ===== */
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    background:rgba(245,248,244,0.9);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{max-width:1180px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:20px;}
+  .brand{display:flex;align-items:center;gap:10px;font-family:'Fraunces',serif;font-weight:700;font-size:20px;color:var(--teal-dark);white-space:nowrap;}
+  .brand .dot{width:10px;height:10px;border-radius:3px;background:var(--sage);transform:rotate(45deg);flex:none;}
+  nav.tabs{display:flex;gap:4px;flex-wrap:wrap;flex:1;}
+  nav.tabs button{
+    border:none;background:transparent;padding:8px 14px;border-radius:999px;
+    font-size:13.5px;font-weight:600;color:var(--ink-soft);transition:.15s;
+  }
+  nav.tabs button:hover{background:var(--sky-soft);color:var(--ink);}
+  nav.tabs button.active{background:var(--teal);color:#fff;}
+  .role-pill{
+    display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);
+    padding:6px 8px 6px 14px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:var(--shadow);
+  }
+  .role-pill select{border:none;background:var(--sage-soft);color:var(--teal-dark);font-weight:700;font-size:12.5px;
+    padding:5px 10px;border-radius:999px;font-family:'Inter',sans-serif;}
+
+  /* ===== Layout ===== */
+  main{max-width:1180px;margin:0 auto;padding:40px 24px 80px;}
+  .page-head{margin-bottom:28px;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--sage);font-weight:500;margin-bottom:8px;}
+  .page-head h1{font-size:32px;margin:0 0 6px;color:var(--teal-dark);}
+  .page-head p{margin:0;color:var(--ink-soft);font-size:14.5px;max-width:640px;}
+
+  .grid{display:grid;gap:18px;}
+  .grid-3{grid-template-columns:repeat(3,1fr);}
+  .grid-2{grid-template-columns:repeat(2,1fr);}
+  @media(max-width:820px){.grid-3,.grid-2{grid-template-columns:1fr;}nav.tabs{overflow-x:auto;}}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);}
+  .pad{padding:22px;}
+
+  /* ===== Stat cards ===== */
+  .stat-card{padding:20px 22px;}
+  .stat-card .eyebrow{margin-bottom:10px;}
+  .stat-card .value{font-family:'Fraunces',serif;font-size:34px;font-weight:600;color:var(--teal-dark);}
+  .stat-card .sub{font-size:12.5px;color:var(--ink-soft);margin-top:4px;}
+
+  .bar-row{display:flex;align-items:center;gap:12px;margin:10px 0;}
+  .bar-label{width:130px;font-size:12.5px;color:var(--ink-soft);flex:none;}
+  .bar-track{flex:1;height:10px;background:var(--sage-soft);border-radius:6px;overflow:hidden;}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--sage),var(--teal));border-radius:6px;}
+  .bar-val{width:56px;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--teal-dark);flex:none;}
+
+  /* ===== Ticket stub card (signature element) ===== */
+  .ticket{
+    display:flex;background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px;position:relative;
+  }
+  .ticket-main{flex:1;padding:18px 20px;min-width:0;}
+  .ticket-id{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--sage);letter-spacing:.06em;}
+  .ticket-title{font-family:'Fraunces',serif;font-size:17px;font-weight:600;margin:4px 0 6px;color:var(--ink);}
+  .ticket-meta{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12.5px;color:var(--ink-soft);margin-bottom:8px;}
+  .ticket-meta span{display:inline-flex;align-items:center;gap:5px;}
+  .ticket-desc{font-size:13.5px;color:var(--ink-soft);line-height:1.5;}
+  .ticket-stub{
+    flex:none;width:168px;border-left:2px dashed var(--line);padding:18px 16px;
+    display:flex;flex-direction:column;justify-content:space-between;gap:10px;background:var(--sky-soft);
+  }
+  .ticket-stub::before, .ticket-stub::after{
+    content:"";position:absolute;width:16px;height:16px;background:var(--bg);border-radius:50%;
+    right:158px;
+  }
+  .ticket-stub::before{top:-8px;}
+  .ticket-stub::after{bottom:-8px;}
+
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;}
+  .badge-dot{width:6px;height:6px;border-radius:50%;}
+  .badge.reported{background:var(--sky-soft);color:var(--teal-dark);}
+  .badge.reported .badge-dot{background:var(--teal);}
+  .badge.acknowledged{background:#E7E4F6;color:#5A4A9E;}
+  .badge.acknowledged .badge-dot{background:#7C63C9;}
+  .badge.inprogress{background:var(--amber-soft);color:#8A5A1E;}
+  .badge.inprogress .badge-dot{background:var(--amber);}
+  .badge.resolved{background:var(--sage-soft);color:#2E6E4E;}
+  .badge.resolved .badge-dot{background:#3E9468;}
+  .badge.escalated{background:var(--coral-soft);color:#9C3D2C;}
+  .badge.escalated .badge-dot{background:var(--coral);}
+  .badge.claimed{background:var(--sage-soft);color:#2E6E4E;}
+  .badge.claimed .badge-dot{background:#3E9468;}
+  .badge.open{background:var(--sky-soft);color:var(--teal-dark);}
+  .badge.open .badge-dot{background:var(--teal);}
+  .badge.closed{background:#EDEDED;color:#666;}
+  .badge.closed .badge-dot{background:#999;}
+
+  .sev{font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;text-transform:uppercase;letter-spacing:.03em;}
+  .sev.minor{background:var(--sage-soft);color:#2E6E4E;}
+  .sev.moderate{background:var(--amber-soft);color:#8A5A1E;}
+  .sev.urgent{background:var(--coral-soft);color:#9C3D2C;}
+
+  .stepper{display:flex;align-items:center;gap:4px;margin:6px 0;}
+  .stepper .seg{flex:1;height:5px;border-radius:3px;background:var(--line);}
+  .stepper .seg.done{background:var(--sage);}
+  .stepper .seg.now{background:var(--teal);}
+  .days-open{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink-soft);}
+  .days-open.late{color:var(--coral);font-weight:700;}
+
+  .upvote{display:inline-flex;align-items:center;gap:6px;background:var(--sage-soft);color:var(--teal-dark);
+    font-weight:700;font-size:12px;padding:4px 10px;border-radius:999px;}
+
+  /* ===== Forms ===== */
+  label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin:16px 0 6px;}
+  label:first-child{margin-top:0;}
+  input[type=text], input[type=date], input[type=email], input[type=password], select, textarea{
+    width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font-size:14px;
+    font-family:'Inter',sans-serif;background:#FBFDFB;color:var(--ink);transition:.15s;
+  }
+  input:focus, select:focus, textarea:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px var(--sage-soft);}
+  textarea{resize:vertical;min-height:80px;}
+  .file-drop{border:1.5px dashed var(--line);border-radius:12px;padding:20px;text-align:center;font-size:13px;color:var(--ink-soft);background:#FBFDFB;}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;background:var(--sky-soft);border-radius:10px;padding:12px 14px;margin-top:16px;}
+  .toggle-row .hint{font-size:11.5px;color:var(--ink-soft);margin-top:2px;}
+  .switch{position:relative;width:38px;height:22px;flex:none;}
+  .switch input{opacity:0;width:0;height:0;}
+  .slider{position:absolute;inset:0;background:#C9D6CF;border-radius:999px;transition:.2s;cursor:pointer;}
+  .slider::before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;}
+  input:checked + .slider{background:var(--teal);}
+  input:checked + .slider::before{transform:translateX(16px);}
+  input:disabled + .slider{opacity:.4;cursor:not-allowed;}
+
+  .btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:10px;padding:11px 20px;
+    font-size:13.5px;font-weight:700;transition:.15s;}
+  .btn-primary{background:var(--teal);color:#fff;}
+  .btn-primary:hover{background:var(--teal-dark);}
+  .btn-ghost{background:var(--sage-soft);color:var(--teal-dark);}
+  .btn-ghost:hover{background:#d3e6da;}
+  .btn-sm{padding:7px 12px;font-size:12px;border-radius:8px;}
+  .btn-outline{background:transparent;border:1px solid var(--line);color:var(--ink-soft);}
+  .btn-outline:hover{border-color:var(--sage);color:var(--teal-dark);}
+
+  .form-card{max-width:560px;}
+  .banner{background:var(--sage-soft);border:1px solid #CFE4D9;color:var(--teal-dark);font-size:13px;
+    padding:10px 14px;border-radius:10px;margin-bottom:18px;}
+
+  /* ===== Auth ===== */
+  .auth-wrap{max-width:400px;margin:60px auto;}
+  .auth-tabs{display:flex;background:var(--sage-soft);border-radius:12px;padding:4px;margin-bottom:22px;}
+  .auth-tabs button{flex:1;border:none;background:transparent;padding:9px;border-radius:9px;font-weight:700;font-size:13px;color:var(--ink-soft);}
+  .auth-tabs button.active{background:#fff;color:var(--teal-dark);box-shadow:var(--shadow);}
+  .error-msg{color:var(--coral);font-size:12.5px;margin-top:8px;}
+
+  /* ===== Admin table-ish ===== */
+  .filter-row{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+  .filter-row select{width:auto;padding:8px 12px;font-size:12.5px;}
+
+  .empty{text-align:center;padding:50px 20px;color:var(--ink-soft);}
+  .empty .ico{font-size:30px;margin-bottom:10px;}
+
+  .match-card{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);
+    border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+  .match-thumb{width:52px;height:52px;border-radius:10px;background:var(--sky-soft);display:flex;align-items:center;
+    justify-content:center;font-size:22px;flex:none;}
+  .match-info{flex:1;min-width:0;}
+  .match-title{font-weight:700;font-size:13.5px;}
+  .match-sub{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  .match-score{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--teal-dark);font-weight:700;text-align:right;flex:none;}
+
+  .section-title{font-family:'Fraunces',serif;font-size:19px;margin:34px 0 14px;color:var(--teal-dark);}
+  .section-title:first-child{margin-top:0;}
+
+  footer{text-align:center;padding:30px;color:var(--ink-soft);font-size:12px;border-top:1px solid var(--line);margin-top:40px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="dot"></span> CampusFix</div>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="role-pill">
+      Viewing as
+      <select id="roleSelect">
+        <option value="guest">Guest (Public)</option>
+        <option value="student">Student — Aditi Rao</option>
+        <option value="admin">Facilities Admin — IT/Wifi Dept</option>
+        <option value="dean">Dean / Escalation</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<main id="app"></main>
+
+<footer>CampusFix — demo build for presentation purposes. All data shown is sample data.</footer>
+
+<script>
+/* ========================= CONFIG ========================= */
+const CONFIG = {
+  allowedEmailDomain: "@college.edu" // configurable: change to restrict signup/login
+};
+
+/* ========================= MOCK DB ========================= */
+const today = new Date("2026-08-27");
+const daysAgo = n => { const d = new Date(today); d.setDate(d.getDate()-n); return d; };
+const fmt = d => d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+
+let currentRole = "guest";
+
+let users = [
+  {id:1, name:"Aditi Rao", email:"aditi.rao"+CONFIG.allowedEmailDomain, role:"student"}
+];
+
+let issues = [
+  {id:"ISS-1042", category:"Wifi/IT", building:"Hostel Block C", desc:"Wifi has been completely down on the 3rd floor since two days, can't attend online classes.", reportedBy:"Aditi Rao", anonymous:false, date:daysAgo(13), status:"Acknowledged", upvotes:1},
+  {id:"ISS-1043", category:"Wifi/IT", building:"Hostel Block C", desc:"No internet connectivity in room 312, urgent as exams are online this week.", reportedBy:"Rohan Mehta", anonymous:false, date:daysAgo(12), status:"Acknowledged", upvotes:0, mergedInto:"ISS-1042"},
+  {id:"ISS-1051", category:"Electrical", building:"Academic Block A", desc:"Sparking sound from the switchboard in room 204, smells like something is burning.", reportedBy:"Aditi Rao", anonymous:false, date:daysAgo(2), status:"Reported", upvotes:0},
+  {id:"ISS-1052", category:"Plumbing", building:"Hostel Block B", desc:"Tap leaking continuously in the common washroom, water wastage.", reportedBy:"Sana Iqbal", anonymous:false, date:daysAgo(6), status:"In Progress", upvotes:0},
+  {id:"ISS-1053", category:"Cleanliness", building:"Canteen", desc:"Garbage bins overflowing near the canteen seating area since morning.", reportedBy:"Karan Verma", anonymous:false, date:daysAgo(1), status:"Reported", upvotes:0},
+  {id:"ISS-1054", category:"Security", building:"Main Gate", desc:"Boundary wall gate near the parking lot doesn't lock properly at night.", reportedBy:"Anonymous", anonymous:true, date:daysAgo(15), status:"Reported", upvotes:0},
+  {id:"ISS-1055", category:"Furniture", building:"Library", desc:"Two chairs on the second floor reading area are broken and unsafe to sit on.", reportedBy:"Aditi Rao", anonymous:false, date:daysAgo(20), status:"Acknowledged", upvotes:0},
+  {id:"ISS-1056", category:"Wifi/IT", building:"Academic Block B", desc:"Projector wifi-cast in Room 118 keeps disconnecting mid-lecture.", reportedBy:"Divya Nair", anonymous:false, date:daysAgo(4), status:"Resolved", upvotes:0},
+];
+
+let lostItems = [
+  {id:"L-201", name:"Black wallet", category:"Other", location:"Library, 2nd floor", date:daysAgo(3), reportedBy:"Aditi Rao", status:"Open"},
+  {id:"L-202", name:"iPhone charger (white)", category:"Electronics", location:"Canteen", date:daysAgo(1), reportedBy:"Rohan Mehta", status:"Open"},
+  {id:"L-203", name:"College ID card", category:"ID card", location:"Hostel Block C", date:daysAgo(5), reportedBy:"Sana Iqbal", status:"Open"},
+];
+
+let foundItems = [
+  {id:"F-301", name:"Black leather wallet", category:"Other", location:"Library entrance", date:daysAgo(2), dropoff:"Library front desk", status:"Open"},
+  {id:"F-302", name:"White Apple charger cable", category:"Electronics", location:"Canteen seating area", date:daysAgo(1), dropoff:"Canteen counter", status:"Open"},
+  {id:"F-303", name:"Blue backpack", category:"Bag", location:"Academic Block A", date:daysAgo(7), dropoff:"Security office", status:"Open"},
+  {id:"F-304", name:"Student ID — name starts with S", category:"ID card", location:"Hostel Block C lobby", date:daysAgo(4), dropoff:"Hostel warden office", status:"Open"},
+];
+
+/* ================== PLACEHOLDER "AI" LOGIC ==================
+   These functions are isolated so they can later be swapped for
+   real model calls (vision/text classification, embeddings, etc.)
+   without touching any UI code. */
+
+// Placeholder severity classifier — swap for an AI text/vision call later.
+function classifySeverity(category, description){
+  const text = description.toLowerCase();
+  const urgentWords = ["fire","spark","smoke","burn","shock","leak","flood","unsafe","security","theft","broke in","gas"];
+  const moderateWords = ["broken","not working","down","damaged","leaking","disconnect"];
+  if(category === "Security") return "Urgent";
+  if(urgentWords.some(w=>text.includes(w))) return "Urgent";
+  if(moderateWords.some(w=>text.includes(w))) return "Moderate";
+  return "Minor";
+}
+
+// Placeholder duplicate/merge detector — category + building within window.
+function findMergeCandidate(newIssue, list, windowDays=5){
+  return list.find(i => i.category===newIssue.category && i.building===newIssue.building &&
+    Math.abs((newIssue.date - i.date)/86400000) <= windowDays && !i.mergedInto);
+}
+
+// Placeholder lost<->found matcher — swap for AI image-similarity later.
+function matchScore(item, candidate){
+  let score = 0;
+  if(item.category === candidate.category) score += 50;
+  const loc1 = item.location.toLowerCase(), loc2 = (candidate.location||"").toLowerCase();
+  if(loc1.split(/[\s,]+/).some(w=>w.length>3 && loc2.includes(w))) score += 30;
+  const dayGap = Math.abs((item.date - candidate.date)/86400000);
+  if(dayGap <= 3) score += 20; else if(dayGap <= 7) score += 10;
+  return score;
+}
+
+function daysOpen(date){ return Math.floor((today - date)/86400000); }
+function isEscalated(issue){
+  return (issue.status==="Reported" || issue.status==="Acknowledged") && daysOpen(issue.date) > 10 && !issue.mergedInto;
+}
+function statusClass(s){ return s.toLowerCase().replace(/\s/g,''); }
+function sevClass(s){ return s.toLowerCase(); }
+const STEPS = ["Reported","Acknowledged","In Progress","Resolved"];
+
+/* ========================= NAV / ROUTES ========================= */
+const ROUTES = {
+  guest:   [["dashboard","Public Dashboard"]],
+  student: [["dashboard","Dashboard"],["report","Report Issue"],["lostfound","Lost & Found"],["myreports","My Reports"]],
+  admin:   [["dashboard","Dashboard"],["admin","Department Queue"],["lostfound","Lost & Found"]],
+  dean:    [["dashboard","Dashboard"],["dean","Escalated Issues"]],
+};
+let currentView = "dashboard";
+
+function setRole(r){
+  currentRole = r;
+  currentView = "dashboard";
+  render();
+}
+function setView(v){ currentView = v; render(); }
+
+document.getElementById('roleSelect').addEventListener('change', e=>setRole(e.target.value));
+
+function renderTabs(){
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = "";
+  ROUTES[currentRole].forEach(([key,label])=>{
+    const b = document.createElement('button');
+    b.textContent = label;
+    if(key===currentView) b.classList.add('active');
+    b.onclick = ()=>setView(key);
+    tabs.appendChild(b);
+  });
+}
+
+/* ========================= VIEWS ========================= */
+function el(html){ const d=document.createElement('div'); d.innerHTML=html; return d.firstElementChild; }
+
+function badge(status){
+  return `<span class="badge ${statusClass(status)}"><span class="badge-dot"></span>${status}</span>`;
+}
+function sevTag(s){ return `<span class="sev ${sevClass(s)}">${s}</span>`; }
+
+function stepper(status){
+  const idx = STEPS.indexOf(status);
+  return `<div class="stepper">` + STEPS.map((s,i)=>{
+    let cls = i<idx?'done':(i===idx?'now':'');
+    return `<div class="seg ${cls}"></div>`;
+  }).join('') + `</div>`;
+}
+
+function ticketCard(issue, opts={}){
+  const visible = issues.filter(i=>i.mergedInto===issue.id);
+  const upvotes = visible.length + (issue.upvotes||0);
+  const dOpen = daysOpen(issue.date);
+  const escalated = isEscalated(issue);
+  const sev = issue._sev || classifySeverity(issue.category, issue.desc);
+  const displayStatus = escalated ? "Escalated" : issue.status;
+  return `
+  <div class="ticket">
+    <div class="ticket-main">
+      <div class="ticket-id mono">${issue.id} · ${issue.category} · ${issue.building}</div>
+      <div class="ticket-title">${issue.anonymous ? "Anonymous report" : issue.desc.slice(0,46)+(issue.desc.length>46?'…':'')}</div>
+      <div class="ticket-meta">
+        <span>${sevTag(sev)}</span>
+        <span>Reported ${fmt(issue.date)}</span>
+        <span class="days-open ${dOpen>10?'late':''}">${dOpen}d open</span>
+        ${upvotes>0?`<span class="upvote">▲ ${upvotes} also reported this</span>`:''}
+      </div>
+      <div class="ticket-desc">${issue.desc}</div>
+      ${opts.adminControls ? adminControls(issue) : ''}
+    </div>
+    <div class="ticket-stub">
+      <div>${badge(displayStatus)}</div>
+      ${stepper(issue.status)}
+      <div style="font-size:11px;color:var(--ink-soft)">${issue.anonymous?'Anonymous':issue.reportedBy}</div>
+    </div>
+  </div>`;
+}
+
+function adminControls(issue){
+  const nextIdx = STEPS.indexOf(issue.status)+1;
+  const next = STEPS[nextIdx];
+  return `<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+    ${next ? `<button class="btn btn-primary btn-sm" onclick="advanceStatus('${issue.id}')">Move to “${next}”</button>` : ''}
+    <select class="btn-sm" style="width:auto;padding:7px 10px;border-radius:8px;border:1px solid var(--line);font-size:12px;" onchange="reassignCategory('${issue.id}', this.value)">
+      <option value="">Reassign category…</option>
+      ${["Electrical","Plumbing","Wifi/IT","Cleanliness","Security","Furniture","Other"].filter(c=>c!==issue.category).map(c=>`<option value="${c}">${c}</option>`).join('')}
+    </select>
+  </div>`;
+}
+
+window.advanceStatus = function(id){
+  const it = issues.find(i=>i.id===id);
+  const idx = STEPS.indexOf(it.status);
+  if(idx<STEPS.length-1) it.status = STEPS[idx+1];
+  render();
+};
+window.reassignCategory = function(id, cat){
+  if(!cat) return;
+  const it = issues.find(i=>i.id===id);
+  it.category = cat;
+  render();
+};
+
+/* ---------- Dashboard (public) ---------- */
+function viewDashboard(){
+  const resolvedThisMonth = issues.filter(i=>i.status==="Resolved").length;
+  const reunited = foundItems.filter(f=>f.status!=="Open").length + lostItems.filter(l=>l.status!=="Open").length;
+  const byBuilding = {};
+  issues.forEach(i=>{
+    byBuilding[i.building] = byBuilding[i.building] || {total:0,count:0};
+  });
+  // fabricate stable "avg resolution" numbers per building for demo purposes
+  const resTimes = {"Hostel Block C":2.1,"Academic Block A":3.4,"Hostel Block B":1.8,"Canteen":0.9,"Main Gate":4.2,"Library":2.7,"Academic Block B":1.4};
+  const deptTimes = {"IT / Wifi":1.6,"Electrical":2.8,"Plumbing":2.1,"Housekeeping":0.8,"Security":3.5,"Carpentry":2.4};
+  const maxRes = Math.max(...Object.values(resTimes));
+  const maxDept = Math.max(...Object.values(deptTimes));
+
+  return `
+    <div class="page-head">
+      <div class="eyebrow">Public · No login required</div>
+      <h1>Campus health, at a glance</h1>
+      <p>Live-ish snapshot of how quickly issues get resolved and how many lost items make it back to their owners.</p>
+    </div>
+    <div class="grid grid-3" style="margin-bottom:30px;">
+      <div class="card stat-card">
+        <div class="eyebrow">This month</div>
+        <div class="value">${resolvedThisMonth}</div>
+        <div class="sub">Issues resolved</div>
+      </div>
+      <div class="card stat-card">
+        <div class="eyebrow">This month</div>
+        <div class="value">${reunited}</div>
+        <div class="sub">Lost &amp; found items reunited</div>
+      </div>
+      <div class="card stat-card">
+        <div class="eyebrow">Right now</div>
+        <div class="value">${issues.filter(isEscalated).length}</div>
+        <div class="sub">Open issues escalated to Dean</div>
+      </div>
+    </div>
+    <div class="grid grid-2">
+      <div class="card pad">
+        <h3 style="margin-top:0;font-size:16px;">Avg. resolution time by building (days)</h3>
+        ${Object.entries(resTimes).map(([b,v])=>`
+          <div class="bar-row">
+            <div class="bar-label">${b}</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${(v/maxRes*100).toFixed(0)}%"></div></div>
+            <div class="bar-val">${v}d</div>
+          </div>`).join('')}
+      </div>
+      <div class="card pad">
+        <h3 style="margin-top:0;font-size:16px;">Avg. resolution time by department (days)</h3>
+        ${Object.entries(deptTimes).map(([b,v])=>`
+          <div class="bar-row">
+            <div class="bar-label">${b}</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${(v/maxDept*100).toFixed(0)}%"></div></div>
+            <div class="bar-val">${v}d</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+/* ---------- Report Issue form ---------- */
+function viewReport(){
+  return `
+    <div class="page-head">
+      <div class="eyebrow">Student</div>
+      <h1>Report an issue</h1>
+      <p>Tell us what's wrong and where — we'll route it to the right department automatically.</p>
+    </div>
+    <div class="card pad form-card">
+      <label>Photo</label>
+      <div class="file-drop">📷 Drop a photo here or click to upload (demo — not stored)</div>
+
+      <label>Category</label>
+      <select id="f-cat">
+        ${["Electrical","Plumbing","Wifi/IT","Cleanliness","Security","Furniture","Other"].map(c=>`<option>${c}</option>`).join('')}
+      </select>
+
+      <label>Building / Location</label>
+      <select id="f-building">
+        ${["Hostel Block A","Hostel Block B","Hostel Block C","Academic Block A","Academic Block B","Library","Canteen","Main Gate"].map(c=>`<option>${c}</option>`).join('')}
+      </select>
+
+      <label>Description</label>
+      <textarea id="f-desc" placeholder="Briefly describe the issue…"></textarea>
+
+      <div class="toggle-row">
+        <div>
+          <div>Report anonymously</div>
+          <div class="hint" id="anon-hint">Only available for Security reports</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="f-anon" disabled><span class="slider"></span></label>
+      </div>
+
+      <div style="margin-top:22px;">
+        <button class="btn btn-primary" onclick="submitIssue()">Submit report</button>
+      </div>
+      <div id="submit-banner"></div>
+    </div>`;
+}
+
+function wireReportForm(){
+  const cat = document.getElementById('f-cat');
+  const anon = document.getElementById('f-anon');
+  if(!cat) return;
+  const sync = ()=>{
+    const isSecurity = cat.value === "Security";
+    anon.disabled = !isSecurity;
+    if(!isSecurity) anon.checked = false;
+    document.getElementById('anon-hint').textContent = isSecurity ? "This report will hide your name from staff views" : "Only available for Security reports";
+  };
+  cat.addEventListener('change', sync);
+  sync();
+}
+
+window.submitIssue = function(){
+  const category = document.getElementById('f-cat').value;
+  const building = document.getElementById('f-building').value;
+  const desc = document.getElementById('f-desc').value.trim() || "No description provided.";
+  const anonymous = document.getElementById('f-anon').checked;
+  const newIssue = {
+    id: "ISS-"+(1050+issues.length+Math.floor(Math.random()*90)),
+    category, building, desc, anonymous,
+    reportedBy: anonymous ? "Anonymous" : "Aditi Rao",
+    date: new Date(today), status:"Reported", upvotes:0
+  };
+  const dup = findMergeCandidate(newIssue, issues);
+  let msg;
+  if(dup){
+    newIssue.mergedInto = dup.id;
+    msg = `Similar to an existing report (${dup.id}) in this building — merged as an upvote instead of a new ticket.`;
+  } else {
+    msg = `Submitted as ${newIssue.id}. Auto-classified severity: ${classifySeverity(category,desc)}.`;
+  }
+  issues.push(newIssue);
+  document.getElementById('submit-banner').innerHTML = `<div class="banner" style="margin-top:16px;">✅ ${msg}</div>`;
+  document.getElementById('f-desc').value = "";
+};
+
+/* ---------- My Reports (student) ---------- */
+function viewMyReports(){
+  const mine = issues.filter(i=>i.reportedBy==="Aditi Rao" || (i.anonymous && i.reportedBy==="Anonymous"));
+  const myLost = lostItems.filter(l=>l.reportedBy==="Aditi Rao");
+  return `
+    <div class="page-head">
+      <div class="eyebrow">Student · Aditi Rao</div>
+      <h1>My reports</h1>
+      <p>Everything you've reported, in one place.</p>
+    </div>
+    <div class="section-title">Issue reports (${mine.length})</div>
+    ${mine.map(i=>ticketCard(i)).join('') || emptyState("No issue reports yet.")}
+    <div class="section-title">Lost items posted (${myLost.length})</div>
+    ${myLost.map(itemCard).join('') || emptyState("No lost item reports yet.")}
+  `;
+}
+
+/* ---------- Lost & Found ---------- */
+function itemCard(item, kind){
+  const isLost = item.hasOwnProperty('reportedBy');
+  return `
+  <div class="ticket">
+    <div class="ticket-main">
+      <div class="ticket-id mono">${item.id} · ${item.category}</div>
+      <div class="ticket-title">${item.name}</div>
+      <div class="ticket-meta">
+        <span>📍 ${item.location}</span>
+        <span>${fmt(item.date)}</span>
+        ${item.dropoff ? `<span>Drop-off: ${item.dropoff}</span>` : ''}
+      </div>
+    </div>
+    <div class="ticket-stub">
+      <div>${badge(item.status)}</div>
+      <button class="btn btn-ghost btn-sm" onclick="revealContact('${item.id}')">${item.dropoff ? "This is mine" : "Contact finder"}</button>
+      <div id="contact-${item.id}" style="font-size:11px;color:var(--ink-soft);"></div>
+    </div>
+  </div>`;
+}
+window.revealContact = function(id){
+  const box = document.getElementById('contact-'+id);
+  box.innerHTML = `Message sent via CampusFix inbox to the reporter.<br><b>Do not share personal contact info publicly.</b>`;
+};
+
+function viewLostFound(){
+  return `
+    <div class="page-head">
+      <div class="eyebrow">Student</div>
+      <h1>Lost &amp; Found</h1>
+      <p>Report a lost or found item — we'll surface likely matches automatically.</p>
+    </div>
+    <div class="grid grid-2" style="margin-bottom:8px;">
+      <div class="card pad">
+        <h3 style="margin-top:0;">Report lost item</h3>
+        <label>Photo</label><div class="file-drop">📷 Upload photo (demo)</div>
+        <label>Item name</label><input id="l-name" type="text" placeholder="e.g. Black wallet">
+        <label>Category</label>
+        <select id="l-cat">${["ID card","Electronics","Bag","Clothing","Keys","Other"].map(c=>`<option>${c}</option>`).join('')}</select>
+        <label>Last seen location</label><input id="l-loc" type="text" placeholder="e.g. Library, 2nd floor">
+        <label>Date</label><input id="l-date" type="date" value="2026-08-27">
+        <div style="margin-top:18px;"><button class="btn btn-primary" onclick="submitLost()">Post lost item</button></div>
+        <div id="lost-banner"></div>
+      </div>
+      <div class="card pad">
+        <h3 style="margin-top:0;">Report found item</h3>
+        <label>Photo</label><div class="file-drop">📷 Upload photo (demo)</div>
+        <label>Item name</label><input id="f-name" type="text" placeholder="e.g. Blue backpack">
+        <label>Category</label>
+        <select id="f-fcat">${["ID card","Electronics","Bag","Clothing","Keys","Other"].map(c=>`<option>${c}</option>`).join('')}</select>
+        <label>Location found</label><input id="f-loc" type="text" placeholder="e.g. Canteen seating area">
+        <label>Date</label><input id="f-date" type="date" value="2026-08-27">
+        <label>Drop-off point</label><input id="f-drop" type="text" placeholder="e.g. Security office">
+        <div style="margin-top:18px;"><button class="btn btn-primary" onclick="submitFound()">Post found item</button></div>
+        <div id="found-banner"></div>
+      </div>
+    </div>
+
+    <div class="section-title">Lost items — with best-match found items</div>
+    ${lostItems.map(l=>{
+      const matches = foundItems.map(f=>({f,score:matchScore(l,f)})).filter(m=>m.score>0).sort((a,b)=>b.score-a.score).slice(0,2);
+      return `
+      <div class="card pad" style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div class="ticket-id mono">${l.id} · ${l.category}</div>
+            <div class="ticket-title" style="margin:2px 0;">${l.name}</div>
+            <div class="ticket-meta"><span>📍 ${l.location}</span><span>Lost ${fmt(l.date)}</span></div>
+          </div>
+          ${badge(l.status)}
+        </div>
+        ${matches.length ? `<div style="margin-top:12px;">${matches.map(m=>`
+          <div class="match-card">
+            <div class="match-thumb">🔎</div>
+            <div class="match-info">
+              <div class="match-title">${m.f.name}</div>
+              <div class="match-sub">${m.f.id} · 📍 ${m.f.location} · found ${fmt(m.f.date)} · drop-off: ${m.f.dropoff}</div>
+            </div>
+            <div class="match-score">${m.score}% match</div>
+          </div>`).join('')}</div>` : `<div class="hint" style="color:var(--ink-soft);font-size:12.5px;margin-top:10px;">No likely matches yet.</div>`}
+      </div>`;
+    }).join('')}
+
+    <div class="section-title">Found items awaiting claim</div>
+    ${foundItems.map(itemCard).join('')}
+  `;
+}
+
+window.submitLost = function(){
+  const item = {
+    id:"L-"+(200+lostItems.length+Math.floor(Math.random()*90)),
+    name:document.getElementById('l-name').value||"Unnamed item",
+    category:document.getElementById('l-cat').value,
+    location:document.getElementById('l-loc').value||"Unspecified",
+    date:new Date(document.getElementById('l-date').value||today),
+    reportedBy:"Aditi Rao", status:"Open"
+  };
+  lostItems.push(item);
+  document.getElementById('lost-banner').innerHTML = `<div class="banner" style="margin-top:14px;">✅ Posted as ${item.id}. Checking found items for matches…</div>`;
+  render();
+};
+window.submitFound = function(){
+  const item = {
+    id:"F-"+(300+foundItems.length+Math.floor(Math.random()*90)),
+    name:document.getElementById('f-name').value||"Unnamed item",
+    category:document.getElementById('f-fcat').value,
+    location:document.getElementById('f-loc').value||"Unspecified",
+    date:new Date(document.getElementById('f-date').value||today),
+    dropoff:document.getElementById('f-drop').value||"Security office",
+    status:"Open"
+  };
+  foundItems.push(item);
+  document.getElementById('found-banner').innerHTML = `<div class="banner" style="margin-top:14px;">✅ Posted as ${item.id}. Checking lost reports for matches…</div>`;
+  render();
+};
+
+/* ---------- Admin ---------- */
+function viewAdmin(){
+  const deptCategory = "Wifi/IT";
+  const mine = issues.filter(i=>i.category===deptCategory && !i.mergedInto);
+  return `
+    <div class="page-head">
+      <div class="eyebrow">Admin · IT / Wifi Department</div>
+      <h1>Department queue</h1>
+      <p>All reports routed to your department. Update status or reassign the category if it was misrouted.</p>
+    </div>
+    ${mine.map(i=>ticketCard(i,{adminControls:true})).join('') || emptyState("No open tickets for this department.")}
+  `;
+}
+
+/* ---------- Dean ---------- */
+function viewDean(){
+  const escalated = issues.filter(isEscalated);
+  return `
+    <div class="page-head">
+      <div class="eyebrow">Dean · Escalation view</div>
+      <h1>Escalated issues</h1>
+      <p>Issues open for more than 10 days without resolution surface here automatically.</p>
+    </div>
+    ${escalated.map(i=>ticketCard(i)).join('') || emptyState("Nothing escalated right now — everything's on track.")}
+  `;
+}
+
+function emptyState(msg){
+  return `<div class="card empty"><div class="ico">📭</div>${msg}</div>`;
+}
+
+/* ========================= RENDER ========================= */
+function render(){
+  renderTabs();
+  const app = document.getElementById('app');
+  let html = "";
+  if(currentView==="dashboard") html = viewDashboard();
+  else if(currentView==="report") html = viewReport();
+  else if(currentView==="myreports") html = viewMyReports();
+  else if(currentView==="lostfound") html = viewLostFound();
+  else if(currentView==="admin") html = viewAdmin();
+  else if(currentView==="dean") html = viewDean();
+  app.innerHTML = html;
+  wireReportForm();
+}
+
+render();
+</script>
+</body>
+</html>
